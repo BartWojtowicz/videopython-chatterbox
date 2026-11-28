@@ -2,11 +2,12 @@
 
 [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) by Resemble AI, republished with corrected dependency metadata.
 
-Version 0.1.7.post2 also fixes short-text alignment: repetition detection now
-checks that earlier text tokens exist before reducing their attention scores.
-Inputs with five or fewer text tokens retain long-tail and token-repetition EOS
-checks without raising an empty-reduction error. The distribution-name lookup
-and corrected dependency metadata remain the other changes from upstream 0.1.7.
+Version 0.1.7.post3 returns unwatermarked audio from standard, multilingual and
+Turbo speech synthesis and from voice conversion. Each generator returns a CPU
+float32 tensor with one channel at 24 kHz. Applications that rely on Perth for
+audio provenance must account for this change before upgrading.
+
+The fork retains the short-text alignment fix introduced in 0.1.7.post2.
 
 ```bash
 pip install videopython-chatterbox
@@ -41,7 +42,14 @@ still exist and behave identically in diffusers 0.39.
 
 ## Verification
 
-Real synthesis and voice cloning were run on
+The 0.1.7.post3 wheel passed all 11 tests in a clean Python 3.12 environment
+on macOS with setuptools 84.2.1 and Perth absent. Standard English TTS generated
+“The package is ready for testing.” Voice conversion then processed that output.
+Both returned 41,280 mono float32 samples at 24 kHz, matching the vocoder samples
+exactly. Whisper base.en transcribed the sentence correctly from both files.
+Multilingual and Turbo output paths were checked with a test vocoder.
+
+Earlier verification of synthesis and voice cloning ran on
 **torch 2.13.0 / diffusers 0.39.0 / transformers 5.14.1 / numpy 2.4.6**, then
 repeated under upstream's pinned `transformers==5.2.0`, with fixed seeds:
 
@@ -69,30 +77,22 @@ non-silent.
 | `safetensors` | `==0.5.3` | `>=0.5.3` | verified on 0.8.0 |
 | `pykakasi` | `==2.3.0` | `>=2.3.0` | 2.3.0 is still latest |
 | `gradio` | `==6.8.0` | *removed* | not imported anywhere in the package |
-| `setuptools` | *undeclared* | `<81` | see below |
-
-Two of these are deliberate constraints rather than relaxations:
+| `resemble-perth` | `>=1.0.0` | *removed* | the generators return the vocoder output directly |
 
 **`diffusers<1.0`** — `LoRACompatibleLinear` is deprecated with removal
-scheduled for diffusers 1.0.0. It is the one symbol that will genuinely break,
-so the cap is real.
+scheduled for diffusers 1.0.0.
 
-**`setuptools<81`** — `resemble-perth` declares no dependencies at all and
-imports `pkg_resources`, which setuptools removed in 82+. Its `__init__.py`
-swallows the resulting `ImportError` and sets `PerthImplicitWatermarker = None`,
-so chatterbox fails later at model load with a confusing
-`TypeError: 'NoneType' object is not callable`. Upstream is affected by this
-too; it is simply undeclared there.
+Removing Perth also removes the fork’s runtime requirement for `setuptools<81`.
 
 ## Relationship to upstream
 
-Changes are limited to packaging compatibility and the documented short-text
-alignment crash fix. If upstream incorporates these fixes and relaxes its pins,
+The fork changes packaging metadata, short-text alignment, and audio watermarking. If upstream incorporates these fixes and relaxes its pins,
 prefer `chatterbox-tts`.
 
 To rebase onto a new upstream release: replace `src/chatterbox/` wholesale,
 re-apply the distribution-name lookup in `chatterbox/__init__.py`, and check
 whether the short-text alignment fix is already present before carrying it forward.
+Check the output path in all four generators for changes to watermarking.
 Run `python -m pytest tests/test_short_alignment.py`, verify the remaining source
 against the new sdist, bump `version` to `<upstream>.postN`, and re-check the
 dependency table above.

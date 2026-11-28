@@ -6,8 +6,7 @@ This distribution is a fork of `chatterbox-tts` 0.1.7 by Resemble AI:
     https://github.com/resemble-ai/chatterbox
     https://pypi.org/project/chatterbox-tts/
 
-The Python source under `src/chatterbox/` is redistributed unchanged from
-upstream 0.1.7 with two small changes. First, in `src/chatterbox/__init__.py`:
+The Python source under `src/chatterbox/` is based on upstream 0.1.7. First, in `src/chatterbox/__init__.py`:
 
     -__version__ = version("chatterbox-tts")
     +__version__ = version("videopython-chatterbox")
@@ -21,7 +20,10 @@ Second, in `src/chatterbox/models/t3/inference/alignment_stream_analyzer.py`,
 alignment-repetition detection is gated on S > 5. With five or fewer text
 tokens there are no earlier tokens to reduce, and the upstream expression
 raises an empty-reduction IndexError. Long-tail and generated-token repetition
-checks remain active. Other runtime source files are unchanged.
+checks remain active.
+
+Third, standard, multilingual and Turbo TTS and voice conversion return the
+synthesized waveform directly. This fork removes the Perth audio watermark.
 
 The fork also changes dependency metadata and adds regression tests (see
 README.md for the rationale and verification).

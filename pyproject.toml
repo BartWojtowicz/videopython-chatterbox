@@ -1,6 +1,6 @@
 [project]
 name = "videopython-chatterbox"
-version = "0.1.7.post2"
+version = "0.1.7.post3"
 description = "Chatterbox TTS (Resemble AI) with corrected dependency metadata. Includes a short-text alignment fix."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,19 +31,12 @@ dependencies = [
     # (9 symbols, all still present in 0.39). The <1.0 cap IS load-bearing:
     # LoRACompatibleLinear is deprecated for removal in diffusers 1.0.0.
     "diffusers>=0.29.0,<1.0",
-    "resemble-perth>=1.0.0",
     "conformer>=0.3.2",        # upstream: ==0.3.2
     "safetensors>=0.5.3",      # upstream: ==0.5.3
     "spacy-pkuseg",
     "pykakasi>=2.3.0",         # upstream: ==2.3.0
     "pyloudnorm",
     "omegaconf",
-    # Not declared upstream, but required: resemble-perth declares no
-    # dependencies at all and imports pkg_resources, which setuptools removed in
-    # 82+. perth/__init__.py swallows the ImportError and sets
-    # PerthImplicitWatermarker = None, so chatterbox fails at model load with a
-    # confusing `TypeError: 'NoneType' object is not callable` instead.
-    "setuptools<81",
 ]
 # gradio==6.8.0 is intentionally dropped: it is not imported anywhere in the
 # shipped package (it backs upstream's demo app, which this fork does not ship).
